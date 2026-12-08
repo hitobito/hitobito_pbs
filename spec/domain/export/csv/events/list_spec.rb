@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2023, Pfadibewegung Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Pfadibewegung Schweiz. This file is part of
 #  hitobito_pbs and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_pbs.
@@ -17,9 +17,9 @@ describe Export::Tabular::Events::List do
 
     its(:attributes) do
       is_expected.to eql [:name, :group_names, :number, :kind, :plain_text_description, :state, :location,
-        :date_0_label, :date_0_location, :date_0_duration,
-        :date_1_label, :date_1_location, :date_1_duration,
-        :date_2_label, :date_2_location, :date_2_duration,
+        :date_0_label, :date_0_location, :date_0_duration, :date_0_start_at, :date_0_finish_at,
+        :date_1_label, :date_1_location, :date_1_duration, :date_1_start_at, :date_1_finish_at,
+        :date_2_label, :date_2_location, :date_2_duration, :date_2_start_at, :date_2_finish_at,
         :contact_name, :contact_address, :contact_zip_code, :contact_town,
         :contact_email, :contact_phone_numbers,
         :leader_name, :leader_address, :leader_zip_code, :leader_town,
@@ -37,9 +37,9 @@ describe Export::Tabular::Events::List do
       # rubocop:todo Layout/LineLength
       is_expected.to eql ["Name", "Organisatoren", "Kursnummer", "Kursart", "Beschreibung", "Status", "Ort / Adresse",
         # rubocop:enable Layout/LineLength
-        "Datum 1 Bezeichnung", "Datum 1 Ort", "Datum 1 Zeitraum",
-        "Datum 2 Bezeichnung", "Datum 2 Ort", "Datum 2 Zeitraum",
-        "Datum 3 Bezeichnung", "Datum 3 Ort", "Datum 3 Zeitraum",
+        "Datum 1 Bezeichnung", "Datum 1 Ort", "Datum 1 Zeitraum", "Datum 1 Von", "Datum 1 Bis",
+        "Datum 2 Bezeichnung", "Datum 2 Ort", "Datum 2 Zeitraum", "Datum 2 Von", "Datum 2 Bis",
+        "Datum 3 Bezeichnung", "Datum 3 Ort", "Datum 3 Zeitraum", "Datum 3 Von", "Datum 3 Bis",
         "Kontaktperson Name", "Kontaktperson Adresse", "Kontaktperson PLZ",
         "Kontaktperson Ort", "Kontaktperson Haupt-E-Mail", "Kontaktperson Telefonnummern",
         "Hauptleitung Name", "Hauptleitung Adresse", "Hauptleitung PLZ", "Hauptleitung Ort",
@@ -89,13 +89,13 @@ describe Export::Tabular::Events::List do
       its([1]) { is_expected.to eq "Bern" }
       its([5]) { is_expected.to eq "Qualifikationen erfasst" }
       its([6]) { is_expected.to eq "somewhere" }
-      its([28]) { is_expected.to eq "Dr. Bundes Leiter / Scout" } # advisor name
-      its([41]) { is_expected.to eq "7.0" } # training_days
-      its([42]) { is_expected.to eq "yada 500" } # express fee
-      its([43]) { is_expected.to eq "ja" }   # de
-      its([44]) { is_expected.to eq "nein" } # fr
-      its([45]) { is_expected.to eq "ja" }   # it
-      its([46]) { is_expected.to eq "nein" } # en
+      its([34]) { is_expected.to eq "Dr. Bundes Leiter / Scout" } # advisor name
+      its([47]) { is_expected.to eq "7.0" } # training_days
+      its([48]) { is_expected.to eq "yada 500" } # express fee
+      its([49]) { is_expected.to eq "ja" }   # de
+      its([50]) { is_expected.to eq "nein" } # fr
+      its([51]) { is_expected.to eq "ja" }   # it
+      its([52]) { is_expected.to eq "nein" } # en
     end
 
     context "without advisor" do
@@ -113,8 +113,8 @@ describe Export::Tabular::Events::List do
 
       subject { csv.second.split(";") }
 
-      its([28]) { is_expected.to eq "" } # advisor name
-      its([29]) { is_expected.to eq "" } # advisor address
+      its([34]) { is_expected.to eq "" } # advisor name
+      its([35]) { is_expected.to eq "" } # advisor address
     end
 
     context "uses coach for campy course" do
@@ -135,8 +135,8 @@ describe Export::Tabular::Events::List do
 
       subject { csv.second.split(";") }
 
-      its([28]) { is_expected.to eq "Dr. Bundes Leiter / Scout" } # advisor name
-      its([29]) { is_expected.to eq "" } # advisor address
+      its([34]) { is_expected.to eq "Dr. Bundes Leiter / Scout" } # advisor name
+      its([35]) { is_expected.to eq "" } # advisor address
 
       it "has same headers" do
         # rubocop:todo Layout/LineLength
@@ -166,7 +166,7 @@ describe Export::Tabular::Events::List do
 
       it {
         is_expected.to eq <<~CSV_HEADERS.chomp
-          Name;Organisatoren;Beschreibung;Lagerstatus;Ort / Adresse;Datum 1 Bezeichnung;Datum 1 Ort;Datum 1 Zeitraum;Datum 2 Bezeichnung;Datum 2 Ort;Datum 2 Zeitraum;Datum 3 Bezeichnung;Datum 3 Ort;Datum 3 Zeitraum;Notfallnummer;Kontaktperson Name;Kontaktperson Adresse;Kontaktperson PLZ;Kontaktperson Ort;Kontaktperson Haupt-E-Mail;Kontaktperson Telefonnummern;Hauptleitung Name;Hauptleitung Adresse;Hauptleitung PLZ;Hauptleitung Ort;Hauptleitung Haupt-E-Mail;Hauptleitung Telefonnummern;Motto;Kosten;Anmeldebeginn;Anmeldeschluss;Maximale Teilnehmendenzahl;Externe Anmeldungen;J+S-Rahmen;Kanton / Land;Eingereicht;Eingereicht am;Leitungsteam erwartet;Teilnehmende erwartet;Anzahl Leitungsteam;Anzahl Teilnehmende;Anzahl Anmeldungen
+          Name;Organisatoren;Beschreibung;Lagerstatus;Ort / Adresse;Datum 1 Bezeichnung;Datum 1 Ort;Datum 1 Zeitraum;Datum 1 Von;Datum 1 Bis;Datum 2 Bezeichnung;Datum 2 Ort;Datum 2 Zeitraum;Datum 2 Von;Datum 2 Bis;Datum 3 Bezeichnung;Datum 3 Ort;Datum 3 Zeitraum;Datum 3 Von;Datum 3 Bis;Notfallnummer;Kontaktperson Name;Kontaktperson Adresse;Kontaktperson PLZ;Kontaktperson Ort;Kontaktperson Haupt-E-Mail;Kontaktperson Telefonnummern;Hauptleitung Name;Hauptleitung Adresse;Hauptleitung PLZ;Hauptleitung Ort;Hauptleitung Haupt-E-Mail;Hauptleitung Telefonnummern;Motto;Kosten;Anmeldebeginn;Anmeldeschluss;Maximale Teilnehmendenzahl;Externe Anmeldungen;J+S-Rahmen;Kanton / Land;Eingereicht;Eingereicht am;Leitungsteam erwartet;Teilnehmende erwartet;Anzahl Leitungsteam;Anzahl Teilnehmende;Anzahl Anmeldungen
         CSV_HEADERS
       }
     end
