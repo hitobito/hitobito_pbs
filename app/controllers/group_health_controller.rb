@@ -112,7 +112,7 @@ class GroupHealthController < ApplicationController
                 .map { |camp| set_j_s_kind(camp) })
   end
 
-  def participations
+  def participations # rubocop:disable Metrics/AbcSize
     respond(Event::Participation
                 .select("event_participations.*", "participant_id AS person_id")
                 .where(participant_type: Person.sti_name)
