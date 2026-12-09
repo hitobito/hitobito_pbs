@@ -1,3 +1,5 @@
+// stylelint-disable scss/no-global-function-names
+// stylelint-disable no-descending-specificity
 /* Content */
 
 .sheet.parent, #content {
@@ -68,6 +70,7 @@ table tr.grouping td {
 }
 
 [data-remove-supercamp] {
+  // stylelint-disable-next-line scss/at-extend-no-missing-placeholder
   @extend .remove_nested_fields
 }
 
