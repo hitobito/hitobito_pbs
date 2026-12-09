@@ -1,0 +1,51 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "1c83efe341ae0a71bafa858fd6b039520f156608088aa2e56efc8822a1a2e825",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/group_health_controller.rb",
+      "line": 81,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Group.from(\"((#{bund}) UNION (#{cantons}) UNION (#{abt_and_below})) AS #{Group.quoted_table_name}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "GroupHealthController",
+        "method": "groups"
+      },
+      "user_input": "bund",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "Only fixed SQL and class constants are interpolated, no request input."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "45190918de1bfb494785b412d4600d0eb1e362fcdef579587dc93f2407ea2913",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/event/approval.rb",
+      "line": 82,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"CASE layer WHEN '#{l}' THEN #{i} END\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Event::Approval",
+        "method": "self.order_by_layer"
+      },
+      "user_input": "l",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Only fixed SQL and class constants are interpolated, no request input."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}
