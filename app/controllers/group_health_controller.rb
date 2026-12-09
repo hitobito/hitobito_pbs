@@ -42,8 +42,7 @@ class GroupHealthController < ApplicationController
   # exclude Group::InternesGremium groups
   INTERNES_GREMIUM_GROUP_TYPES = [Group::InternesGremium, Group::InternesAbteilungsGremium,
     Group::ErziehungsberechtigtenGremium]
-  EXCLUDE_INTERNES_GREMIUM = "#{Group.quoted_table_name}.type NOT IN" \
-    "(#{INTERNES_GREMIUM_GROUP_TYPES.map { |type| "'#{type}'" }.join(", ")})".freeze
+  INTERNES_GREMIUM_TYPE_NAMES = INTERNES_GREMIUM_GROUP_TYPES.map(&:sti_name).freeze
 
   DEFAULT_PAGE_SIZE = 20
 
@@ -59,7 +58,7 @@ class GroupHealthController < ApplicationController
     Role.unscoped {
       respond(Person.joins(roles: :group)
                   .joins(GROUP_HEALTH_JOIN).distinct
-                  .where(EXCLUDE_INTERNES_GREMIUM)
+                  .where.not(groups: {type: INTERNES_GREMIUM_TYPE_NAMES})
                   .order(:id)
                   .page(params[:page]).per(params[:size] || DEFAULT_PAGE_SIZE)
                   .as_json(only: PERSON_FIELDS, methods: :pbs_number)
@@ -71,7 +70,7 @@ class GroupHealthController < ApplicationController
   def roles
     respond(Role.with_inactive
                 .joins(:group)
-                .where(EXCLUDE_INTERNES_GREMIUM)
+                .where.not(groups: {type: INTERNES_GREMIUM_TYPE_NAMES})
                 .joins(GROUP_HEALTH_JOIN).distinct
                 .order(:id)
                 .page(params[:page]).per(params[:size] || DEFAULT_PAGE_SIZE)
@@ -82,7 +81,7 @@ class GroupHealthController < ApplicationController
     respond(Group.from("((#{bund}) UNION (#{cantons}) UNION (#{abt_and_below})) " \
                        "AS #{Group.quoted_table_name}")
                 .select(GROUPS_FIELDS)
-                .where(EXCLUDE_INTERNES_GREMIUM)
+                .where.not(groups: {type: INTERNES_GREMIUM_TYPE_NAMES})
                 .order(:lft)
                 .page(params[:page]).per(params[:size] || DEFAULT_PAGE_SIZE)
                 .as_json(only: GROUPS_FIELDS))
@@ -91,7 +90,7 @@ class GroupHealthController < ApplicationController
   def courses
     respond(Event::Course.joins(people: [{roles: :group}])
                 .joins(GROUP_HEALTH_JOIN).distinct
-                .where(EXCLUDE_INTERNES_GREMIUM)
+                .where.not(groups: {type: INTERNES_GREMIUM_TYPE_NAMES})
                 .includes(:dates, :groups)
                 .order(:id)
                 .page(params[:page]).per(params[:size] || DEFAULT_PAGE_SIZE)
@@ -103,7 +102,7 @@ class GroupHealthController < ApplicationController
   def camps
     respond(Event::Camp.joins(people: [{roles: :group}])
                 .joins(GROUP_HEALTH_JOIN).distinct
-                .where(EXCLUDE_INTERNES_GREMIUM)
+                .where.not(groups: {type: INTERNES_GREMIUM_TYPE_NAMES})
                 .includes(:dates, :groups)
                 .order(:id)
                 .page(params[:page]).per(params[:size] || DEFAULT_PAGE_SIZE)
@@ -120,7 +119,7 @@ class GroupHealthController < ApplicationController
                 .with_person_participants
                 .merge(Person.joins([{roles: :group}]))
                 .joins(GROUP_HEALTH_JOIN).distinct
-                .where(EXCLUDE_INTERNES_GREMIUM)
+                .where.not(groups: {type: INTERNES_GREMIUM_TYPE_NAMES})
                 .includes(:roles)
                 .order(:id)
                 .page(params[:page]).per(params[:size] || DEFAULT_PAGE_SIZE)
@@ -131,7 +130,7 @@ class GroupHealthController < ApplicationController
   def qualifications
     respond(Qualification.joins(person: [{roles: :group}])
                 .joins(GROUP_HEALTH_JOIN).distinct
-                .where(EXCLUDE_INTERNES_GREMIUM)
+                .where.not(groups: {type: INTERNES_GREMIUM_TYPE_NAMES})
                 .order(:id)
                 .page(params[:page]).per(params[:size] || DEFAULT_PAGE_SIZE)
                 .as_json)
