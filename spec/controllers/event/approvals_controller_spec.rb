@@ -42,16 +42,19 @@ describe Event::ApprovalsController do
     before do
       @p1 = Fabricate(:pbs_participation,
         event: course,
+        participant: Fabricate(:person, first_name: "Anna", last_name: "Zeller"),
         active: true,
         state: "assigned",
         application: Fabricate(:pbs_application, priority_1: course))
       @p2 = Fabricate(:pbs_participation,
         event: course,
+        participant: Fabricate(:person, first_name: "Beat", last_name: "Amsler"),
         active: true,
         state: "assigned",
         application: Fabricate(:pbs_application, priority_1: course))
       @p3 = Fabricate(:pbs_participation,
         event: course,
+        participant: Fabricate(:person, first_name: "Carla", last_name: "Meier"),
         active: true,
         state: "assigned",
         application: Fabricate(:pbs_application, priority_1: course))
@@ -82,11 +85,7 @@ describe Event::ApprovalsController do
     it "lists grouped approvals" do
       get :index, params: {group_id: group.id, event_id: course.id}
 
-      list = [@p1, @p2, @p3].sort_by { |p|
-        [p.person.last_name, p.person.first_name].compact_blank.join(" ")
-      }
-
-      expect(assigns(:approvals).keys).to eq(list)
+      expect(assigns(:approvals).keys).to eq([@p2, @p3, @p1])
 
       expect(assigns(:approvals)[@p1]).to match_array([@a11, @a12, @a13])
       expect(assigns(:approvals)[@p2]).to match_array([@a21, @a22])
