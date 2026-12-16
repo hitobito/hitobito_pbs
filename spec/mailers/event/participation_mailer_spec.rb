@@ -87,18 +87,25 @@ describe Event::ParticipationMailer do
 
   context "confirmation_other" do
     let(:mail) { Event::ParticipationMailer.confirmation_other(participation) }
-
-    before do
-      template = CustomContent.find_or_create_by key: described_class::CONTENT_CONFIRMATION_OTHER
-      template.update!(label: "Anlass: E-Mail Fremdanmeldebestätigung",
-        subject: "Du wurdest angemeldet",
-        body: "{event-details}<br/><br/>{application-url}")
-      question = participation.event.questions.create!(question: "Shoe size?", required: false)
-      participation.answers.find_or_initialize_by(question:).update!(answer: "42")
+    let(:pdf_text) do
+      PDF::Inspector::Text.analyze(mail.parts.second.body.raw_source).strings.join(" ")
     end
 
-    it "contains the application answers" do
-      expect(mail.parts.first.body).to include("Shoe size?: 42")
+    it "does not render application answers and additional_information" do
+      question = participation.event.questions.create!(question: "Are you showing up?")
+      participation.answers.find_by!(question:).update!(answer: "No I'm not showing up")
+      participation.update!(additional_information: "I'm not showing up")
+
+      expect(mail.parts.first.body).not_to include(
+        "I'm not showing up",
+        "Are you showing up?",
+        "No I'm not showing up"
+      )
+      expect(pdf_text).not_to include(
+        "I'm not showing up",
+        "Are you showing up?",
+        "No I'm not showing up"
+      )
     end
   end
 

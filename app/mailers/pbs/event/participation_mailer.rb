@@ -20,10 +20,9 @@ module Pbs::Event::ParticipationMailer
 
   def confirmation_other(participation)
     @participation = participation
-    @include_answers = true
 
     filename = Export::Pdf::Participation.filename(participation)
-    attachments[filename] = Export::Pdf::Participation.render(participation)
+    attachments[filename] = Export::Pdf::Participation.render(participation, include_answers: false)
     compose(person, CONTENT_CONFIRMATION_OTHER)
   end
 
