@@ -300,9 +300,9 @@ it:
         many: Responsabili annuncio campi
         other: Responsabili annuncio campi
       group/bund/verantwortung_nachhaltigkeit:
-        one: Verantwortliche*r Nachhaltigkeit und Umwelt
-        many: Verantwortliche Nachhaltigkeit und Umwelt
-        other: Verantwortliche Nachhaltigkeit und Umwelt
+        one: Responsabile sostenibilità e ambiente
+        many: Responsabili sostenibilità e ambiente
+        other: Responsabili sostenibilità e ambiente
       group/bund/verantwortung_pr:
         one: Responsabile PR
         many: Responsabili PR
@@ -710,7 +710,7 @@ it:
       group/region/verantwortung_nachhaltigkeit:
         one: Verantwortliche*r Nachhaltigkeit und Umwelt
         many: Verantwortliche Nachhaltigkeit und Umwelt
-        other: Verantwortliche Nachhaltigkeit und Umwelt
+        other: Responsabili sostenibilità e ambiente
       group/region/spezialfunktion:
         one: Funzione speciale
         many: Funzioni speciali
@@ -1308,10 +1308,10 @@ it:
 
       event/participation:
         states:
-          applied_electronically: Elektronisch angemeldet
-          assigned: Angemeldet
-          canceled: Abgemeldet
-          absent: Nicht erschienen
+          applied_electronically: Iscritta/o elettronicamente
+          assigned: Iscritta/o
+          canceled: Disiscritta/o
+          absent: Non comparsa/o
         additional_information: Quali sono le tue abitudini alimentari?
         bsv_days: Numero di giorni UFAS
         j_s_data_sharing_accepted: Trasferimento dati G+S

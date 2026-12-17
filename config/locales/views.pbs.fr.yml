@@ -75,7 +75,7 @@ fr:
 
   event:
     application_market:
-      j_s_data_sharing_not_accepted: Diese Person hat bei der Anmledung für den anderen Kurs die J+S Datenweitergabe nicht akzeptiert, dieser ist für diesen Kurs Pflicht, die Anmeldung ist daher leider nicht möglich.
+      j_s_data_sharing_not_accepted: Lors de son inscription à l'autre cours, cette personne n'a pas accepté le partage des données J+S, qui est obligatoire pour ce cours ; l'inscription n'est donc malheureusement pas possible.
     attendances:
       index:
         info: Saisis le nombre de journées OFAS pour chaque personne.
@@ -231,7 +231,7 @@ fr:
       location_help: Décrire également le lieu du camp dans le cas d'un camp à l'étranger, en incluant le pays
       coordinates_help: CH1903+ / LV95 (Exemple 2604'870, 1211'271)
       landlord_permission_obtained_caption: Renseignements pris des probpriétaires du terrain ainsi que de la forêt
-      local_scout_contact_present_caption: Kontakt zu lokalen Pfadis vorhanden
+      local_scout_contact_present_caption: Contact avec les scout·e·s locaux·ales disponible
       emergency_phone_field: Numéro en cas d'urgence, contact en cas d'urgence
     show:
       inform_by_email: Informer
@@ -260,7 +260,7 @@ fr:
       vd_url: http://sardine.scouts.ch
 
   events/courses:
-    advanced_bsv_export_button: Erweiterter BSV/LKB Export
+    advanced_bsv_export_button: Export étendu OFAS/CàF
 
   filter_navigation/events:
     canton: "Réalisé dans le canton de"

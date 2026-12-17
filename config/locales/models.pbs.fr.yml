@@ -162,9 +162,9 @@ fr:
         many: Vice-président·e·s
         other: Vice-président·e·s
       group/bund/vorstand:
-        one: Vorstand
-        many: Vorstand
-        other: Vorstand
+        one: Comité
+        many: Comité
+        other: Comité
       group/bund/praesidium_apv:
         one: Président·e de l'AdA
         many: Président·e·s de l'AdA
@@ -1128,29 +1128,29 @@ fr:
             other: Bonjour %{greeting_name}
         available:
           hallo_neutral_pfadiname:
-            label: Hallo [Pfadiname]
+            label: Bonjour [totem]
             value:
-              m: Hallo %{nickname}
-              w: Hallo %{nickname}
-              other: Hallo %{nickname}
+              m: Bonjour %{nickname}
+              w: Bonjour %{nickname}
+              other: Bonjour %{nickname}
           hallo_neutral_vorname:
-            label: Hallo [Vorname]
+            label: Bonjour [prénom]
             value:
-              m: Hallo %{first_name}
-              w: Hallo %{first_name}
-              other: Hallo %{first_name}
+              m: Bonjour %{first_name}
+              w: Bonjour %{first_name}
+              other: Bonjour %{first_name}
           guten_tag_neutral_pfadiname:
-            label: Guten Tag [Pfadiname]
+            label: Bonjour [totem]
             value:
-              m: Guten Tag %{nickname}
-              w: Guten Tag %{nickname}
-              other: Guten Tag %{nickname}
+              m: Bonjour %{nickname}
+              w: Bonjour %{nickname}
+              other: Bonjour %{nickname}
           guten_tag_neutral_vorname:
-            label: Guten Tag [Vorname]
+            label: Bonjour [prénom]
             value:
-              m: Guten Tag %{first_name}
-              w: Guten Tag %{first_name}
-              other: Guten Tag %{first_name}
+              m: Bonjour %{first_name}
+              w: Bonjour %{first_name}
+              other: Bonjour %{first_name}
           lieber_pfadiname:
             label: Cher·Chère [totem]
             value:
@@ -1294,10 +1294,10 @@ fr:
 
       event/participation:
         states:
-          applied_electronically: Elektronisch angemeldet
-          assigned: Angemeldet
-          canceled: Abgemeldet
-          absent: Nicht erschienen
+          applied_electronically: Inscription électronique
+          assigned: Inscrit·e
+          canceled: Désinscrit·e
+          absent: Ne s'est pas présenté·e
         additional_information: Comment souhaites-tu t'alimenter en cette occasion ? Quelles sont tes habitudes alimentaires ?
         bsv_days: Jours OFAS
         j_s_data_sharing_accepted: Transmission des données à J+S
@@ -1307,7 +1307,7 @@ fr:
         pass_on_to_supercamp: Transmettre au camp principal
 
       participant:
-        pronouns: Pronomen
+        pronouns: Pronoms
         gender: Sexe officiel
 
       person:
@@ -1316,7 +1316,7 @@ fr:
         pbs_number: N° personnel MSdS
         salutation: Formule de politesse
         salutation_value: Formule de politesse
-        pronouns: Pronomen
+        pronouns: Pronoms
         title: Civilité
         gender: Sexe officiel
         grade_of_school: Classe scolaire
