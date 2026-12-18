@@ -8,7 +8,9 @@ module Event::Campy
 
   ABROAD_CANTON = "zz".freeze
 
-  J_S_KINDS = %w[j_s_child j_s_youth j_s_mixed].freeze
+  LEGACY_J_S_KINDS = %w[j_s_child j_s_youth j_s_mixed].freeze
+  J_S_KIND_CAMP = "j_s_camp".freeze
+  J_S_CAMP_SINCE = Time.zone.local(2027, 1, 1)
 
   CANTONS = Cantons.short_name_strings + [ABROAD_CANTON]
 
@@ -26,6 +28,15 @@ module Event::Campy
 
   def self.extended(base)
     base.class_eval(&@_included_block)
+  end
+
+  def self.j_s_camp_active?
+    Time.zone.now >= J_S_CAMP_SINCE
+  end
+
+  # J+S frames which may currently be assigned, without the empty value ("Kein J+S-Lager").
+  def self.selectable_j_s_kinds
+    j_s_camp_active? ? [J_S_KIND_CAMP] : LEGACY_J_S_KINDS
   end
 
   included do # rubocop:todo Metrics/BlockLength
@@ -60,7 +71,10 @@ module Event::Campy
 
     validates(*EXPECTED_PARTICIPANT_ATTRS,
       numericality: {greater_than_or_equal_to: 0, only_integer: true, allow_blank: true})
-    validates :j_s_kind, inclusion: {in: J_S_KINDS, allow_blank: true}
+    validates :j_s_kind,
+      inclusion: {in: ->(_) { Event::Campy.selectable_j_s_kinds }, allow_blank: true},
+      if: :j_s_kind_changed?
+    validate :assert_j_s_kind_not_frozen, if: :j_s_kind_changed?
     validates :canton, inclusion: {in: CANTONS, allow_blank: true}
 
     with_options if: :camp_submitted?, presence: true do
@@ -107,6 +121,13 @@ module Event::Campy
     end
   end
 
+  def j_s_kind_frozen?
+    return false unless persisted? && Event::Campy.j_s_camp_active?
+
+    last_date = last_event_date_at
+    last_date.present? && last_date < J_S_CAMP_SINCE
+  end
+
   def total_expected_participants
     %w[wolf pfadi pio rover].product(%w[f m]).map do |level, gender|
       send(:"expected_participants_#{level}_#{gender}") || 0
@@ -134,6 +155,19 @@ module Event::Campy
         update_column(a, false)
       end
     end
+  end
+
+  def last_event_date_at
+    dates.reject(&:marked_for_destruction?)
+      .filter_map { |date| date.finish_at || date.start_at }
+      .max
+  end
+
+  def assert_j_s_kind_not_frozen
+    # blank values are equivalent ("Kein J+S-Lager")
+    return if j_s_kind_was.presence == j_s_kind.presence
+
+    errors.add(:j_s_kind, :frozen) if j_s_kind_frozen?
   end
 
   def event_date_day_count(date)

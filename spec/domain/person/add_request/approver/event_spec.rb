@@ -14,7 +14,7 @@ describe Person::AddRequest::Approver::Event do
   subject { Person::AddRequest::Approver.for(request, user) }
 
   context "Camp" do
-    let(:event) { events(:tsueri_supercamp).tap { |e| e.update!(j_s_kind: "j_s_child") } }
+    let(:event) { events(:tsueri_supercamp).tap { |e| e.update_column(:j_s_kind, "j_s_camp") } }
 
     let(:request) do
       Person::AddRequest::Event.create!(

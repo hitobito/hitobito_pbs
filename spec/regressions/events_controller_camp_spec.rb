@@ -265,10 +265,10 @@ describe EventsController, type: :controller do
         emergency_phone: "344",
         advisor_mountain_security_id: people(:bulei).id,
         landlord: "foo",
-        j_s_kind: "j_s_child",
         local_scout_contact_present: true,
         local_scout_contact: "foo guy",
         location: "foo place")
+      camp.update_column(:j_s_kind, "j_s_child")
     end
   end
 
@@ -319,6 +319,58 @@ describe EventsController, type: :controller do
 
         get :show, params: {group_id: outside_camp.group_ids.first, id: outside_camp.id}
         expect(dom).to have_selector("a", text: camp_leader.email)
+      end
+    end
+  end
+
+  context "j_s_kind form field" do
+    before { sign_in(bulei) }
+
+    let(:j_s_kind_radios) { dom.all("input[type=radio][name='event[j_s_kind]']") }
+
+    def get_new_camp
+      get :new, params: {group_id: groups(:bund).id, event: {type: "Event::Camp"}}
+    end
+
+    context "before introduction of J+S-Lager" do
+      around { |example| travel_to(Event::Campy::J_S_CAMP_SINCE - 1.day) { example.run } }
+
+      it "lists former j_s_kinds with empty value preselected" do
+        get_new_camp
+
+        expect(j_s_kind_radios.map(&:value)).to eq ["", "j_s_child", "j_s_youth", "j_s_mixed"]
+        expect(j_s_kind_radios.find(&:checked?).value).to eq ""
+        expect(dom).to have_selector("label", text: "Kein J+S-Lager")
+      end
+    end
+
+    context "after introduction of J+S-Lager" do
+      around { |example| travel_to(Event::Campy::J_S_CAMP_SINCE + 1.day) { example.run } }
+
+      it "lists j_s_camp first and preselected" do
+        get_new_camp
+
+        expect(j_s_kind_radios.map(&:value)).to eq ["j_s_camp", ""]
+        expect(j_s_kind_radios.find(&:checked?).value).to eq "j_s_camp"
+        expect(dom).to have_selector("label", text: "J+S-Lager")
+        expect(dom).to have_selector("label", text: "Kein J+S-Lager")
+      end
+
+      it "shows j_s_kind of past camp as text only" do
+        camp.update_column(:j_s_kind, "j_s_youth")
+
+        get :edit, params: {group_id: group.id, id: camp.id}
+
+        expect(j_s_kind_radios).to be_empty
+        expect(dom).to have_text "J+S Jugendsport"
+      end
+
+      it "shows radios for camp ending after introduction of J+S-Lager" do
+        camp.dates.first.update_column(:start_at, 1.week.from_now)
+
+        get :edit, params: {group_id: group.id, id: camp.id}
+
+        expect(j_s_kind_radios.map(&:value)).to eq ["j_s_camp", ""]
       end
     end
   end

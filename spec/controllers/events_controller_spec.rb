@@ -39,6 +39,91 @@ describe EventsController do
       expect(event.advisor).not_to be_present
       expect(event).to be_persisted
     end
+
+    context "j_s_kind of campy course" do
+      let(:campy_attrs) { event_attrs.merge(kind_id: event_kinds(:fut).id) }
+
+      before { Event::Course.instance_variable_set(:@campy_ids_updated_at, nil) }
+
+      def create_campy_course(j_s_kind = nil)
+        attrs = j_s_kind.nil? ? campy_attrs : campy_attrs.merge(j_s_kind: j_s_kind)
+        post :create, params: {event: attrs, group_id: group.id}
+      end
+
+      context "before introduction of J+S-Lager" do
+        around { |example| travel_to(Event::Campy::J_S_CAMP_SINCE - 1.week) { example.run } }
+
+        it "keeps former j_s_kind when creating a copy" do
+          create_campy_course("j_s_child")
+
+          expect(event).to be_persisted
+          expect(event.reload.j_s_kind).to eq "j_s_child"
+        end
+
+        it "keeps 'Kein J+S-Lager' when creating a copy" do
+          create_campy_course("")
+
+          expect(event.reload.j_s_kind).to eq ""
+        end
+
+        it "sets no default if no j_s_kind is sent" do
+          create_campy_course
+
+          expect(event.reload.j_s_kind).to be_nil
+        end
+
+        it "rejects 'j_s_camp'" do
+          expect { create_campy_course("j_s_camp") }.not_to change { Event::Course.count }
+          expect(event.errors[:j_s_kind]).to be_present
+        end
+
+        it "rejects invalid j_s_kind" do
+          expect { create_campy_course("asdf") }.not_to change { Event::Course.count }
+          expect(event.errors[:j_s_kind]).to be_present
+        end
+      end
+
+      context "after introduction of J+S-Lager" do
+        around { |example| travel_to(Event::Campy::J_S_CAMP_SINCE + 1.week) { example.run } }
+
+        it "keeps 'Kein J+S-Lager' when creating a copy" do
+          create_campy_course("")
+
+          expect(event).to be_persisted
+          expect(event.reload.j_s_kind).to eq ""
+        end
+
+        it "keeps 'J+S-Lager' when creating a copy" do
+          create_campy_course("j_s_camp")
+
+          expect(event.reload.j_s_kind).to eq "j_s_camp"
+        end
+
+        it "sets default if no j_s_kind is sent" do
+          create_campy_course
+
+          expect(event.reload.j_s_kind).to eq "j_s_camp"
+        end
+
+        it "rejects former j_s_kind" do
+          expect { create_campy_course("j_s_child") }.not_to change { Event::Course.count }
+          expect(event.errors[:j_s_kind]).to be_present
+        end
+
+        it "rejects invalid j_s_kind" do
+          expect { create_campy_course("asdf") }.not_to change { Event::Course.count }
+          expect(event.errors[:j_s_kind]).to be_present
+        end
+
+        it "ignores j_s_kind for non campy course" do
+          post :create,
+            params: {event: event_attrs.merge(j_s_kind: "j_s_camp"), group_id: group.id}
+
+          expect(event).to be_persisted
+          expect(event.reload.j_s_kind).to be_nil
+        end
+      end
+    end
   end
 
   context "coach_confirmed" do
@@ -336,7 +421,7 @@ describe EventsController do
 
       context "as co-leader" do
         before do
-          participation = Fabricate(:event_participation, participant: person, event: event)
+          participation = Fabricate(:pbs_participation, participant: person, event: event)
           Fabricate(Event::Course::Role::ClassLeader.name.to_sym, participation: participation)
           event.update!(coach_id: people(:al_berchtold).id, leader_id: people(:al_schekka).id)
         end

@@ -36,11 +36,15 @@ module Pbs::Event::Course
     validates :number, presence: true
     validates :bsv_days, numericality: {greater_than_or_equal_to: 0, allow_blank: true}
     validate :assert_bsv_days_precision
+    validates :j_s_kind,
+      inclusion: {in: ->(_) { Event::Campy.selectable_j_s_kinds }, allow_blank: true},
+      if: :validate_j_s_kind_of_unextended_campy?
 
     ### CALLBACKS
     after_initialize :become_campy
     before_save :set_requires_approval
     before_save :set_globally_visible
+    before_save :set_default_j_s_kind, if: :default_j_s_kind?
     after_save :request_missing_approvals
   end
 
@@ -76,6 +80,22 @@ module Pbs::Event::Course
 
   def set_globally_visible
     self.globally_visible = true
+  end
+
+  def validate_j_s_kind_of_unextended_campy?
+    j_s_kind_changed? && !is_a?(Event::Campy) && campy?
+  end
+
+  def set_default_j_s_kind
+    self.j_s_kind = Event::Campy::J_S_KIND_CAMP
+  end
+
+  def default_j_s_kind?
+    j_s_kind.nil? && campy? && becoming_campy? && Event::Campy.j_s_camp_active?
+  end
+
+  def becoming_campy?
+    new_record? || (kind_id_changed? && !self.class.campy_kind?(kind_id_was))
   end
 
   def request_missing_approvals
