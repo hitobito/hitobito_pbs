@@ -1,12 +1,12 @@
 [main]
 host = https://www.transifex.com
 
-[o:hitobito:p:hitobito_pbs:r:models-pbs]
+[o:hitobito:p:hitobito_pbs:r:391c87e2c5a80adf21117f64523c94fb]
 file_filter = config/locales/models.pbs.<lang>.yml
 source_file = config/locales/models.pbs.de.yml
 source_lang = de
 
-[o:hitobito:p:hitobito_pbs:r:views-pbs]
+[o:hitobito:p:hitobito_pbs:r:7920d5820d7b64568a64ab80a81ee744]
 file_filter = config/locales/views.pbs.<lang>.yml
 source_file = config/locales/views.pbs.de.yml
 source_lang = de
