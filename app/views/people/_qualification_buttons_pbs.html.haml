@@ -6,9 +6,9 @@
 - if item.event_participation && item.event_participation.event.course_kind?
   %td
     = item.event_participation.decorate.course_confirmation_form do
-      = link_to(icon(:print),
-                nil,
-                onclick: '$(this).closest("form").submit(); event.preventDefault()',
-                title: t('.print_course_confirmation'))
+      = button_tag(icon(:print),
+                   type: :submit,
+                   class: 'btn btn-link p-0 align-baseline',
+                   title: t('.print_course_confirmation'))
 - else
   %td
