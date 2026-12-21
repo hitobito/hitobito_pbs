@@ -31,7 +31,7 @@ $(document).on 'turbo:load', ->
 removeSupercamp = (event) ->
   event.preventDefault()
   $('#event_parent_id').val(null)
-  $(this).closest('.control-group').hide()
+  $(this).closest('.row').hide()
 
 $(document).on('turbo:load', ->
   $('[data-remove-supercamp]').click(removeSupercamp)
