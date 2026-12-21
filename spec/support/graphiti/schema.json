@@ -1478,11 +1478,25 @@
           "readable": true,
           "writable": false,
           "description": null
+        },
+        "state": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "canceled_at": {
+          "type": "date",
+          "readable": true,
+          "writable": false,
+          "description": null
         }
       },
       "extra_attributes": {},
       "sorts": {
-        "id": {}
+        "id": {},
+        "state": {},
+        "canceled_at": {}
       },
       "filters": {
         "id": {
@@ -1543,6 +1557,32 @@
             "true",
             "false",
             "all"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ]
+        },
+        "canceled_at": {
+          "type": "date",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
           ]
         }
       },
