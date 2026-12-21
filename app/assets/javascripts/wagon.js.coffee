@@ -28,11 +28,13 @@ $(document).on 'turbo:load', ->
   updateLocalScoutContactFieldsVisibility()
   updateCantonSpecificHelpTextVisibility()
 
-removeSupercamp = ->
+removeSupercamp = (event) ->
+  event.preventDefault()
   $('#event_parent_id').val(null)
-  console.log($(this), $(this).closest('.control-group'))
   $(this).closest('.control-group').hide()
 
 $(document).on('turbo:load', ->
   $('[data-remove-supercamp]').click(removeSupercamp)
 )
+
+$(document).on('change', '[data-remote-submit]', -> $(this.form).submit())
