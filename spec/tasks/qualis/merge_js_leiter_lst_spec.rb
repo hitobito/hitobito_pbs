@@ -57,11 +57,55 @@ describe Qualis::MergeJsLeiterLst do
     expect(target_qualifications.first.event_participation).to eq(participation)
   end
 
-  it "ignores qualifications that already expire before the cutoff" do
+  it "ignores expired qualifications that are no longer reactivatable" do
     old = create_quali(kinder, finish_at: Date.new(2025, 12, 31))
 
     expect { task.run }.not_to change { Qualification.count }
     expect(old.reload.finish_at).to eq(Date.new(2025, 12, 31))
+  end
+
+  context "with reactivatable source kinds" do
+    before do
+      [kinder, jugendliche, target].each { |kind| kind.update!(reactivateable: 1000) }
+    end
+
+    it "converts an expired qualification into one valid on its last day only" do
+      old = create_quali(kinder, start_at: Date.new(2010, 5, 1), finish_at: Date.new(2012, 12, 31),
+        origin: "Basiskurs Wolfsstufe 2010", qualified_at: Date.new(2010, 5, 8))
+
+      expect { task.run }.to change { target_qualifications.count }.by(1)
+
+      quali = target_qualifications.first
+      expect(quali.start_at).to eq(Date.new(2012, 12, 31))
+      expect(quali.finish_at).to eq(Date.new(2012, 12, 31))
+      expect(quali.origin).to eq("Basiskurs Wolfsstufe 2010")
+      expect(quali.qualified_at).to eq(Date.new(2010, 5, 8))
+      expect(quali).to be_reactivateable(Date.new(2027, 6, 1))
+      expect(old.reload.finish_at).to eq(Date.new(2012, 12, 31))
+    end
+
+    it "uses the latest of several expired qualifications" do
+      create_quali(kinder, finish_at: Date.new(2012, 12, 31), origin: "Wolfsstufe")
+      create_quali(jugendliche, finish_at: Date.new(2015, 12, 31), origin: "Pfadistufe")
+
+      task.run
+
+      quali = target_qualifications.first
+      expect(quali.start_at).to eq(Date.new(2015, 12, 31))
+      expect(quali.origin).to eq("Pfadistufe")
+    end
+
+    it "prefers a qualification valid beyond the cutoff over an expired one" do
+      create_quali(kinder, finish_at: Date.new(2015, 12, 31), origin: "Wolfsstufe")
+      create_quali(jugendliche, finish_at: Date.new(2028, 12, 31), origin: "Pfadistufe")
+
+      task.run
+
+      quali = target_qualifications.first
+      expect(quali.start_at).to eq(Date.new(2027, 1, 1))
+      expect(quali.finish_at).to eq(Date.new(2028, 12, 31))
+      expect(quali.origin).to eq("Pfadistufe")
+    end
   end
 
   it "ignores qualifications starting after the cutoff" do
@@ -108,14 +152,18 @@ describe Qualis::MergeJsLeiterLst do
     create_quali(kinder, finish_at: Date.new(2027, 12, 31))
     create_quali(jugendliche, finish_at: cutoff)
 
-    expect { task.run }.to output(/Creating 1 .* from 2 still valid .*Ending 1 /m).to_stdout
+    expect { task.run }.to output(/Creating 1 .* from 2 reactivatable .*Ending 1 /m).to_stdout
   end
 
-  it "does not count qualifications already ending on the cutoff as ended" do
-    create_quali(kinder, finish_at: cutoff)
+  it "converts a qualification ending on the cutoff into one valid on the cutoff only" do
+    old = create_quali(kinder, finish_at: cutoff)
 
     expect { task.run }.to output(/Ending 0 /).to_stdout
-    expect(target_qualifications.count).to eq(1)
+
+    quali = target_qualifications.first
+    expect(quali.start_at).to eq(cutoff)
+    expect(quali.finish_at).to eq(cutoff)
+    expect(old.reload.finish_at).to eq(cutoff)
   end
 
   it "can be run twice without creating a second qualification" do
