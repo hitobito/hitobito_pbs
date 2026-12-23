@@ -186,6 +186,15 @@ describe Qualis::MergeJsLeiterLst do
     expect { task.run }.to output(/Creating 1 .* from 2 reactivatable .*Ending 1 /m).to_stdout
   end
 
+  it "logs how many created qualifications are valid from the next year and how many end before" do
+    create_quali(kinder, finish_at: Date.new(2027, 12, 31))
+    create_quali(jugendliche, person: people(:al_schekka), finish_at: cutoff)
+
+    expect { task.run }
+      .to output(/Creating 2 .*: 1 valid from 2027-01-01, 1 ending on or before 2026-12-31/)
+      .to_stdout
+  end
+
   it "converts a qualification ending on the cutoff into one valid on the cutoff only" do
     old = create_quali(kinder, finish_at: cutoff)
 
@@ -235,7 +244,7 @@ describe Qualis::MergeJsLeiterLst do
   end
 
   def create_quali(kind, start_at: Date.new(2024, 3, 15), finish_at: Date.new(2028, 12, 31),
-    **attrs)
+    person: self.person, **attrs)
     Fabricate(:qualification, person: person, qualification_kind: kind, start_at: start_at,
       **attrs).tap { |quali| quali.update_column(:finish_at, finish_at) }
   end
