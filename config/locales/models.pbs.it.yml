@@ -1427,6 +1427,8 @@ it:
           attributes:
             base:
               contact_attr_passed_on_to_supercamp_hidden: "'%{attribute}' deve essere indicato oppure non può venir trasmesso al campo superiore"
+            j_s_kind:
+              frozen: non possono più essere modificati per i campi già svolti
         event/camp:
           attributes:
             base:
