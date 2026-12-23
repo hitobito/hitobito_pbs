@@ -73,8 +73,8 @@ module Qualis
       qualis.find { |quali| quali.finish_at.nil? } || qualis.max_by(&:finish_at)
     end
 
-    # finish_at is written separately because Qualification#set_finish_at recomputes it
-    # from the kind's validity on every save, which would discard the preserved expiry.
+    # update_attribute skips the validation recomputing finish_at from the kind's validity,
+    # but still writes a PaperTrail version.
     def create(source)
       Qualification.create!(person_id: source.person_id,
         qualification_kind: @target_kind,
@@ -82,13 +82,14 @@ module Qualis
         qualified_at: source.qualified_at,
         origin: source.origin,
         event_participation_id: source.event_participation_id)
-        .update_column(:finish_at, source.finish_at)
+        .update_attribute(:finish_at, source.finish_at) # rubocop:disable Rails/SkipsModelValidations
     end
 
     def end_on_cutoff(still_valid)
       too_late = still_valid.select { |quali| quali.finish_at.nil? || quali.finish_at > CUTOFF }
       say_with_time("Ending #{too_late.size} #{source_labels} on #{CUTOFF}") do
-        Qualification.where(id: too_late.map(&:id)).update_all(finish_at: CUTOFF)
+        too_late.each { |quali| quali.update_attribute(:finish_at, CUTOFF) } # rubocop:disable Rails/SkipsModelValidations
+        too_late.size
       end
     end
 

@@ -126,6 +126,18 @@ describe Qualis::MergeJsLeiterLst do
     expect(target_qualifications.first.finish_at).to eq(Date.new(2028, 12, 31))
   end
 
+  context "with versioning", versioning: true do
+    it "keeps a version of the ended and the created qualification" do
+      old = create_quali(kinder, finish_at: Date.new(2028, 12, 31))
+
+      task.run
+
+      expect(old.versions.last.changeset["finish_at"]).to eq([Date.new(2028, 12, 31), cutoff])
+      expect(target_qualifications.first.versions.last.changeset["finish_at"].last)
+        .to eq(Date.new(2028, 12, 31))
+    end
+  end
+
   context "dry run" do
     let(:dry_run) { true }
 
