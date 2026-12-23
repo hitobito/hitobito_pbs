@@ -114,6 +114,9 @@ class Event::Camp < Event
   # include only after main role types are defined
   include Event::Campy
 
+  attribute :j_s_kind,
+    default: -> { Event::Campy::J_S_KIND_CAMP if Event::Campy.j_s_camp_active? }
+
   # states are used for workflow
   # translations in config/locales
   self.possible_states = %w[created confirmed assignment_closed canceled closed]

@@ -123,24 +123,197 @@ describe Event::Camp do
   end
 
   context "#j_s_kind" do
-    it "accepts empty value" do
-      subject.j_s_kind = nil
-      is_expected.to be_valid
-
-      subject.j_s_kind = ""
-      is_expected.to be_valid
+    def set_dates(camp, start_at, finish_at = nil)
+      camp.dates.destroy_all
+      camp.dates.create!(start_at: start_at, finish_at: finish_at)
+      camp.reload
     end
 
-    %w[j_s_child j_s_youth j_s_mixed].each do |kind|
-      it "accepts '#{kind}'" do
-        subject.j_s_kind = kind
+    context "before introduction of J+S-Lager" do
+      around { |example| travel_to(Event::Campy::J_S_CAMP_SINCE - 2.weeks) { example.run } }
+
+      before { set_dates(subject, 1.week.from_now) }
+
+      it "accepts empty value" do
+        subject.j_s_kind = nil
         is_expected.to be_valid
+
+        subject.j_s_kind = ""
+        is_expected.to be_valid
+      end
+
+      %w[j_s_child j_s_youth j_s_mixed].each do |kind|
+        it "accepts '#{kind}'" do
+          subject.j_s_kind = kind
+          is_expected.to be_valid
+        end
+      end
+
+      it "does not accept 'j_s_camp'" do
+        subject.j_s_kind = "j_s_camp"
+        is_expected.not_to be_valid
+      end
+
+      it "does not accept any other string" do
+        subject.j_s_kind = "asdf"
+        is_expected.not_to be_valid
+      end
+
+      it "has no default" do
+        expect(Event::Camp.new.j_s_kind).to be_nil
+      end
+
+      it "is not frozen for past camps" do
+        set_dates(subject, 1.month.ago)
+        expect(subject).not_to be_j_s_kind_frozen
+        subject.j_s_kind = "j_s_child"
+        is_expected.to be_valid
+      end
+
+      it "keeps former value on save" do
+        subject.update_column(:j_s_kind, "j_s_youth")
+        subject.update!(location: "Bern")
+        expect(subject.reload.j_s_kind).to eq "j_s_youth"
       end
     end
 
-    it "does not accept any other string" do
-      subject.j_s_kind = "asdf"
-      is_expected.not_to be_valid
+    context "after introduction of J+S-Lager" do
+      around { |example| travel_to(Event::Campy::J_S_CAMP_SINCE + 2.weeks) { example.run } }
+
+      before { set_dates(subject, 1.week.from_now) }
+
+      it "accepts empty value" do
+        subject.j_s_kind = nil
+        is_expected.to be_valid
+
+        subject.j_s_kind = ""
+        is_expected.to be_valid
+      end
+
+      it "accepts 'j_s_camp'" do
+        subject.j_s_kind = "j_s_camp"
+        is_expected.to be_valid
+      end
+
+      %w[j_s_child j_s_youth j_s_mixed].each do |kind|
+        it "does not accept '#{kind}'" do
+          subject.j_s_kind = kind
+          is_expected.not_to be_valid
+        end
+
+        it "accepts unchanged '#{kind}'" do
+          subject.update_column(:j_s_kind, kind)
+          subject.location = "Bern"
+          is_expected.to be_valid
+        end
+      end
+
+      it "defaults to 'j_s_camp' for new camps" do
+        expect(Event::Camp.new.j_s_kind).to eq "j_s_camp"
+      end
+
+      it "keeps explicit nil for new camps" do
+        expect(Event::Camp.new(j_s_kind: nil).j_s_kind).to be_nil
+      end
+
+      it "keeps value of persisted camps" do
+        subject.update_column(:j_s_kind, nil)
+        expect(Event::Camp.find(subject.id).j_s_kind).to be_nil
+      end
+
+      it "migrates former value on save" do
+        subject.update_column(:j_s_kind, "j_s_youth")
+        subject.update!(location: "Bern")
+        expect(subject.reload.j_s_kind).to eq "j_s_camp"
+      end
+
+      context "past camp" do
+        before do
+          set_dates(subject, Time.zone.local(2026, 12, 20), Time.zone.local(2026, 12, 31, 18))
+          subject.update_column(:j_s_kind, "j_s_youth")
+        end
+
+        it "is frozen" do
+          expect(subject).to be_j_s_kind_frozen
+        end
+
+        it "does not accept a changed value" do
+          subject.j_s_kind = "j_s_camp"
+          is_expected.not_to be_valid
+          expect(subject.errors[:j_s_kind]).to eq ["kann bei vergangenen Lagern nicht mehr geändert werden"]
+        end
+
+        it "accepts other changes" do
+          subject.location = "Bern"
+          is_expected.to be_valid
+        end
+
+        it "is frozen with empty value as well" do
+          subject.update_column(:j_s_kind, nil)
+          subject.j_s_kind = "j_s_camp"
+          is_expected.not_to be_valid
+
+          subject.j_s_kind = ""
+          is_expected.to be_valid
+        end
+
+        it "is frozen with only start_at" do
+          set_dates(subject, Time.zone.local(2026, 12, 31, 18))
+          expect(subject).to be_j_s_kind_frozen
+        end
+
+        it "is not frozen if dates are moved after introduction of J+S-Lager" do
+          subject.dates.to_a.first.finish_at = Time.zone.local(2027, 1, 3)
+          expect(subject).not_to be_j_s_kind_frozen
+        end
+
+        it "keeps former value on save" do
+          subject.update!(location: "Bern")
+          expect(subject.reload.j_s_kind).to eq "j_s_youth"
+        end
+
+        it "migrates former value on save if dates are moved after introduction of J+S-Lager" do
+          subject.dates.to_a.first.finish_at = Time.zone.local(2027, 1, 3)
+          subject.save!
+          expect(subject.reload.dates.first.finish_at).to eq Time.zone.local(2027, 1, 3)
+          expect(subject.j_s_kind).to eq "j_s_camp"
+        end
+      end
+
+      it "is not frozen for camps ending after introduction of J+S-Lager" do
+        set_dates(subject, Time.zone.local(2026, 12, 27), Time.zone.local(2027, 1, 3))
+        expect(subject).not_to be_j_s_kind_frozen
+      end
+
+      it "is not frozen for new camps" do
+        camp = Event::Camp.new(dates: [Event::Date.new(start_at: Time.zone.local(2026, 7, 1))])
+        expect(camp).not_to be_j_s_kind_frozen
+      end
+    end
+  end
+
+  context "#duplicate" do
+    it "migrates former j_s_kind to 'j_s_camp' after introduction of J+S-Lager" do
+      subject.update_column(:j_s_kind, "j_s_mixed")
+      travel_to(Event::Campy::J_S_CAMP_SINCE) do
+        expect(subject.duplicate.j_s_kind).to eq "j_s_camp"
+      end
+    end
+
+    it "keeps former j_s_kind before introduction of J+S-Lager" do
+      subject.update_column(:j_s_kind, "j_s_mixed")
+      travel_to(Event::Campy::J_S_CAMP_SINCE - 1.second) do
+        expect(subject.duplicate.j_s_kind).to eq "j_s_mixed"
+      end
+    end
+
+    [nil, ""].each do |kind|
+      it "keeps #{kind.inspect} after introduction of J+S-Lager" do
+        subject.update_column(:j_s_kind, kind)
+        travel_to(Event::Campy::J_S_CAMP_SINCE) do
+          expect(subject.duplicate.j_s_kind).to eq kind
+        end
+      end
     end
   end
 
