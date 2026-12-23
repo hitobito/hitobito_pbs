@@ -11,7 +11,8 @@
 class GroupHealthController < ApplicationController
   EVENT_TYPES = [Event, Event::Course, Event::Camp].freeze
   CENSUS_EVALUTATIONS_GROUP_TYPES = [Group::Abteilung, Group::Kantonalverband, Group::Region].freeze
-  J_S_KINDS = %w[j_s_kind_none j_s_kind_j_s_child j_s_kind_j_s_youth j_s_kind_j_s_mixed].freeze
+  J_S_KINDS = %w[j_s_kind_none j_s_kind_j_s_child j_s_kind_j_s_youth j_s_kind_j_s_mixed
+    j_s_kind_j_s_camp].freeze
   CAMP_STATES = %w[created confirmed assignment_closed canceled closed].freeze
   PERSON_FIELDS = %i[id first_name last_name nickname street housenumber town zip_code
     country gender birthday entry_date leaving_date primary_group_id].freeze

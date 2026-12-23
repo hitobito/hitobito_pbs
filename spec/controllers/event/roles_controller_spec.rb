@@ -74,7 +74,8 @@ describe Event::RolesController do
                 type: Event::Camp::Role::LeaderSnowSecurity.sti_name,
                 person_id: people(:al_berchtold).id,
                 participation_attributes: {
-                  j_s_data_sharing_accepted: ["0", "1"]
+                  # required from J_S_CAMP_SINCE on, as campy courses default to j_s_camp
+                  j_s_data_sharing_accepted: "1"
                 }
               }
             }

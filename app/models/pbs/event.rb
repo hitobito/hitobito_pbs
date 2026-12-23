@@ -6,7 +6,8 @@
 module Pbs::Event
   extend ActiveSupport::Concern
 
-  J_S_KINDS_DATA_SHARING_ACCEPTANCE = %w[j_s_child j_s_youth j_s_mixed].freeze
+  J_S_KINDS_DATA_SHARING_ACCEPTANCE =
+    [*Event::Campy::LEGACY_J_S_KINDS, Event::Campy::J_S_KIND_CAMP].freeze
 
   included do
     class_attribute :superior_attributes
@@ -23,6 +24,17 @@ module Pbs::Event
     def attributes_for_duplicate
       original_attributes_for_duplicate
         .excluding("lft", "rgt", "depth", "children_count", "parent_id")
+        .merge("j_s_kind" => j_s_kind_for_duplicate)
+    end
+
+    def j_s_kind_for_duplicate
+      return nil unless used_attributes.include?(:j_s_kind)
+
+      if Event::Campy.j_s_camp_active? && Event::Campy::LEGACY_J_S_KINDS.include?(j_s_kind)
+        Event::Campy::J_S_KIND_CAMP
+      else
+        j_s_kind
+      end
     end
   end
 
@@ -38,7 +50,8 @@ module Pbs::Event
   end
 
   def j_s_data_sharing_acceptance_required?
-    [Event::Camp.name, Event::Campy.name, Event::Course.name].include?(type) &&
+    # includes the attributes of campy courses
+    used_attributes.include?(:j_s_kind) &&
       J_S_KINDS_DATA_SHARING_ACCEPTANCE.include?(j_s_kind)
   end
 end

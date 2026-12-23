@@ -129,7 +129,6 @@ describe Event::CampReminderJob do
      altitude: "1001",
      emergency_phone: "080011",
      landlord: "georg",
-     j_s_kind: "j_s_child",
      coach_confirmed: true,
      lagerreglement_applied: true,
      kantonalverband_rules_applied: true,

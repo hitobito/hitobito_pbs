@@ -14,19 +14,38 @@ describe Event::Participation do
         Fabricate.build(:pbs_participation, j_s_data_sharing_accepted_at: nil, event: event)
       }
 
-      [Event::Camp, Event::Campy, Event::Course].each do |js_event|
-        %w[j_s_child j_s_youth j_s_mixed].each do |j_s_kind|
-          it "is validated for event.type=#{js_event.name} and event.j_s_kind=#{j_s_kind}" do
+      shared_examples "j_s data sharing acceptance" do
+        %w[j_s_child j_s_youth j_s_mixed j_s_camp].each do |j_s_kind|
+          it "is validated for event.j_s_kind=#{j_s_kind}" do
             event.j_s_kind = j_s_kind
             expect(participation).to be_invalid
             expect(participation.errors.attribute_names).to include(:j_s_data_sharing_accepted)
           end
         end
 
-        it "is not validated for event.type=#{js_event.name} and event.j_s_kind=none" do
-          event.j_s_kind = "none"
-          expect(participation).to be_valid
+        [nil, ""].each do |j_s_kind|
+          it "is not validated for event.j_s_kind=#{j_s_kind.inspect}" do
+            event.j_s_kind = j_s_kind
+            expect(participation).to be_valid
+          end
         end
+      end
+
+      context "for camp" do
+        let(:event) { events(:schekka_camp) }
+
+        it_behaves_like "j_s data sharing acceptance"
+      end
+
+      context "for campy course" do
+        let(:event) { Fabricate(:course, kind: event_kinds(:fut)) }
+
+        it_behaves_like "j_s data sharing acceptance"
+      end
+
+      it "is not validated for course without J+S frame" do
+        event.j_s_kind = "j_s_child"
+        expect(participation).to be_valid
       end
     end
   end

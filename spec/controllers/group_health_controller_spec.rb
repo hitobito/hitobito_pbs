@@ -97,6 +97,17 @@ describe GroupHealthController do
         end
       end
 
+      context "j_s_kinds" do
+        it "lists all j_s_kinds including j_s_camp" do
+          get :j_s_kinds, format: :json
+          json = JSON.parse(response.body)["j_s_kinds"]
+          expect(json.pluck("j_s_kind")).to eq %w[j_s_kind_none j_s_kind_j_s_child
+            j_s_kind_j_s_youth j_s_kind_j_s_mixed j_s_kind_j_s_camp]
+          expect(json.last["label_de"]).to eq "J+S-Lager"
+          expect(json.first["label_de"]).to eq "Kein J+S-Lager"
+        end
+      end
+
       context "no opt-in" do
         it "does not export any people" do
           get :people, format: :json

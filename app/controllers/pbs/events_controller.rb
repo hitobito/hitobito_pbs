@@ -19,7 +19,7 @@ module Pbs::EventsController
     before_render_form :load_canton_specific_help_texts
 
     alias_method_chain :edit, :assign_attributes
-    alias_method_chain :permitted_attrs, :superior_and_coach_check
+    alias_method_chain :permitted_attrs, :campy_attrs_and_permissions
     alias_method_chain :sort_expression, :canton
     alias_method_chain :assign_contact_attrs, :supercamp_flag
 
@@ -122,12 +122,21 @@ module Pbs::EventsController
     end
   end
 
-  def permitted_attrs_with_superior_and_coach_check
+  def permitted_attrs_with_campy_attrs_and_permissions
     attrs = entry.used_attributes.dup
+    # New courses only become campy after the kind is assigned, so j_s_kind is missing in
+    # used_attributes and the J+S frame selected in a copy would be dropped.
+    attrs << :j_s_kind if new_campy_course?
     attrs += self.class.permitted_attrs
 
     attrs = check_superior_attrs(attrs)
     check_coach_attrs(attrs)
+  end
+
+  def new_campy_course?
+    entry.new_record? && entry.is_a?(Event::Course) &&
+      !entry.used_attributes.include?(:j_s_kind) &&
+      Event::Course.campy_kind?(model_params&.dig(:kind_id).presence&.to_i)
   end
 
   def check_superior_attrs(attrs)

@@ -3,6 +3,7 @@
 ## Version 2.11
 
 *   Die PBS Personennummer wird nicht mehr auf dem Personenprofil angezeigt, dort ist neu die Personennummer ersichtlich (hitobito_zss#8)
+*   Ab dem 1.1.2027 steht beim J+S-Rahmen von Lagern nur noch "J+S-Lager" (neu standardmässig gesetzt) und "Kein J+S-Lager" zur Auswahl. Noch nicht vergangene Lager mit Kindersport, Jugendsport oder gemischtem Lager werden zu "J+S-Lager" migriert, bei vergangenen Lagern kann der J+S-Rahmen nicht mehr geändert werden (hitobito_pbs#492)
 
 ## Version 2.8
 

@@ -23,12 +23,13 @@
     = f.labeled_input_field :bsv_days
 
   - entry.used?(:j_s_kind) do
-    = f.labeled(:j_s_kind, class: 'row') do
-      %div.d-flex.flex-row
-        = f.inline_radio_button(:j_s_kind, '', t('.j_s_kind_none'), false)
-      - Event::Camp::J_S_KINDS.each do |kind|
-        %div.d-flex.flex-row
-          = f.inline_radio_button(:j_s_kind, kind, t(".j_s_kind_#{kind}"), false)
+    - if entry.j_s_kind_frozen?
+      = f.labeled_readonly_value(:j_s_kind, value: format_event_j_s_kind(entry))
+    - else
+      = f.labeled(:j_s_kind, class: 'row') do
+        - j_s_kind_options.each do |kind, label|
+          %div.d-flex.flex-row
+            = f.inline_radio_button(:j_s_kind, kind, label, false)
 
   - j_s_security_attrs = entry.used_attributes(:j_s_security_snow,
                                                :j_s_security_mountain,

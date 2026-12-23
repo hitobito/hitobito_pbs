@@ -159,6 +159,7 @@ describe Export::Tabular::Events::List do
         **required_attrs_for_camp_submit,
         camp_submitted_at: Time.zone.now.to_date
       )
+      test_camp.update_column(:j_s_kind, "j_s_child")
     end
 
     context "headers" do
@@ -228,7 +229,6 @@ describe Export::Tabular::Events::List do
       coach_confirmed: true,
       lagerreglement_applied: true,
       kantonalverband_rules_applied: true,
-      j_s_kind: :j_s_child,
       j_s_rules_applied: true,
       expected_participants_leitung_f: 1,
       expected_participants_pio_f: 3,

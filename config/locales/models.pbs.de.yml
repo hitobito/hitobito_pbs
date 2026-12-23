@@ -1403,6 +1403,8 @@ de:
           attributes:
             base:
               contact_attr_passed_on_to_supercamp_hidden: "'%{attribute}' muss entweder angezeigt oder nicht ans übergeordnete Lager weitergegeben werden"
+            j_s_kind:
+              frozen: kann bei vergangenen Lagern nicht mehr geändert werden
         event/camp:
           attributes:
             base:
