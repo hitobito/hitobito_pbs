@@ -205,7 +205,8 @@ it:
       language_fr: Francese
       language_it: Italiano
       language_en: Inglese
-      j_s_kind_none: Non G+S
+      j_s_kind_none: Kein J+S-Lager
+      j_s_kind_j_s_camp: J+S-Lager
       j_s_kind_j_s_child: Sport per i bambini G+S
       j_s_kind_j_s_youth: Sport per i giovani G+S
       j_s_kind_j_s_mixed: Campi misti G+S
