@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+#  Copyright (c) 2026, Pfadibewegung Schweiz. This file is part of
+#  hitobito_pbs and licensed under the Affero General Public License version 3
+#  or later. See the COPYING file at the top-level directory or at
+#  https://github.com/hitobito/hitobito_pbs.
+
+# Example usage: rake qualis:merge_js_leiter_lst[true]
+namespace :qualis do
+  desc "Merges the reactivatable J+S Leiter*in LS/T Kinder and Jugendliche qualifications " \
+       "into the new J+S Leiter*in LS/T qualification (pbs#482)"
+  task :merge_js_leiter_lst, [:dry_run] => :environment do |_task, args|
+    Qualis::MergeJsLeiterLst
+      .new(dry_run: ActiveModel::Type::Boolean.new.cast(args[:dry_run]) || false).run
+  end
+end
