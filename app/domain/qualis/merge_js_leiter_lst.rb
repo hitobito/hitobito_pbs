@@ -76,10 +76,13 @@ module Qualis
     end
 
     def convert(reactivatable)
-      sources = per_person(reactivatable)
+      sources = per_person(reactivatable).values
+      continued, expired = sources.partition { |source| valid_beyond_cutoff?(source) }
       say_with_time("Creating #{sources.size} #{@target_kind.label} qualifications from " \
-                    "#{reactivatable.size} reactivatable #{source_labels}") do
-        sources.each_value { |source| create(source) }
+                    "#{reactivatable.size} reactivatable #{source_labels}: " \
+                    "#{continued.size} valid from #{STARTS_AT}, " \
+                    "#{expired.size} ending on or before #{CUTOFF}") do
+        sources.each { |source| create(source) }
         sources.size
       end
     end
