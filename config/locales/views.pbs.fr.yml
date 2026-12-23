@@ -205,7 +205,8 @@ fr:
       language_fr: Français
       language_it: Italien
       language_en: Anglais
-      j_s_kind_none: Pas J+S
+      j_s_kind_none: Kein J+S-Lager
+      j_s_kind_j_s_camp: J+S-Lager
       j_s_kind_j_s_child: J+S Sport des enfants
       j_s_kind_j_s_youth: J+S Sport des jeunes
       j_s_kind_j_s_mixed: J+S Camp mixte
