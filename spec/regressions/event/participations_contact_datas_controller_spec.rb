@@ -56,9 +56,6 @@ describe Event::ParticipationContactDatasController, type: :controller do
 
     it "validates contact attributes and person attributes" do
       contact_data_params = {
-        first_name: "Hans",
-        last_name: "Gugger",
-        email: "hans@pbs.ch",
         salutation: ""
       }
 
@@ -77,9 +74,6 @@ describe Event::ParticipationContactDatasController, type: :controller do
 
     it "updates person attributes and redirects to event questions" do
       contact_data_params = {
-        first_name: "Hans",
-        last_name: "Gugger",
-        email: "dude@example.com",
         salutation: "lieber_pfadiname",
         address: "Street 33"
       }
