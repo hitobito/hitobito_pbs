@@ -6,7 +6,6 @@
 #  https://github.com/hitobito/hitobito_pbs.
 
 require "spec_helper"
-require HitobitoPbs::Wagon.root.join("lib/tasks/qualis/merge_js_leiter_lst")
 
 describe Qualis::MergeJsLeiterLst do
   let(:kinder) { Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T Kinder", validity: 2) }

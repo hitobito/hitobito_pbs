@@ -16,7 +16,7 @@ module Qualis
     CUTOFF = Date.new(2026, 12, 31)
     STARTS_AT = CUTOFF + 1.day
 
-    def initialize(target_kind_id:, source_kind_ids:, dry_run: false)
+    def initialize(target_kind_id:, source_kind_ids:, dry_run: false, out: $stdout)
       @target_kind = QualificationKind.find(target_kind_id)
       @source_kinds = QualificationKind.where(id: source_kind_ids).to_a
       if @source_kinds.size != source_kind_ids.size
@@ -24,6 +24,7 @@ module Qualis
       end
 
       @dry_run = dry_run
+      @out = out
     end
 
     def run
@@ -109,7 +110,7 @@ module Qualis
     end
 
     def say(message, subitem = false)
-      puts "#{subitem ? "   ->" : "--"} #{message}" # rubocop:disable Rails/Output
+      @out.puts "#{subitem ? "   ->" : "--"} #{message}"
     end
   end
 end
