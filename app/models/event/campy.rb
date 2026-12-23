@@ -95,6 +95,7 @@ module Event::Campy
 
     ### CALLBACKS
 
+    before_save :migrate_legacy_j_s_kind, if: :migrate_legacy_j_s_kind?
     after_save :reset_checkpoint_attrs_if_leader_changed
     after_save :reset_coach_confirmed_if_changed
   end
@@ -161,6 +162,16 @@ module Event::Campy
     dates.reject(&:marked_for_destruction?)
       .filter_map { |date| date.finish_at || date.start_at }
       .max
+  end
+
+  # Camps which are not frozen get the J+S frame the migration job would have assigned,
+  # e.g. when their dates are moved past the introduction of the J+S-Lager.
+  def migrate_legacy_j_s_kind?
+    Event::Campy.j_s_camp_active? && LEGACY_J_S_KINDS.include?(j_s_kind) && !j_s_kind_frozen?
+  end
+
+  def migrate_legacy_j_s_kind
+    self.j_s_kind = J_S_KIND_CAMP
   end
 
   def assert_j_s_kind_not_frozen

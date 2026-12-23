@@ -6,7 +6,8 @@
 module Pbs::Event
   extend ActiveSupport::Concern
 
-  J_S_KINDS_DATA_SHARING_ACCEPTANCE = %w[j_s_child j_s_youth j_s_mixed j_s_camp].freeze
+  J_S_KINDS_DATA_SHARING_ACCEPTANCE =
+    [*Event::Campy::LEGACY_J_S_KINDS, Event::Campy::J_S_KIND_CAMP].freeze
 
   included do
     class_attribute :superior_attributes

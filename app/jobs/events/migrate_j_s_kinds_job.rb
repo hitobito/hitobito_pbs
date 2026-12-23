@@ -19,9 +19,7 @@ module Events
     def events
       Event
         .where(j_s_kind: Event::Campy::LEGACY_J_S_KINDS)
-        .where(id: Event::Date
-                     .where("COALESCE(finish_at, start_at) >= ?", Event::Campy::J_S_CAMP_SINCE)
-                     .select(:event_id))
+        .where(id: Event.after_or_on(Event::Campy::J_S_CAMP_SINCE).select(:id))
     end
   end
 end

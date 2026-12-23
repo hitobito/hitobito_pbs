@@ -169,6 +169,12 @@ describe Event::Camp do
         subject.j_s_kind = "j_s_child"
         is_expected.to be_valid
       end
+
+      it "keeps former value on save" do
+        subject.update_column(:j_s_kind, "j_s_youth")
+        subject.update!(location: "Bern")
+        expect(subject.reload.j_s_kind).to eq "j_s_youth"
+      end
     end
 
     context "after introduction of J+S-Lager" do
@@ -215,6 +221,12 @@ describe Event::Camp do
         expect(Event::Camp.find(subject.id).j_s_kind).to be_nil
       end
 
+      it "migrates former value on save" do
+        subject.update_column(:j_s_kind, "j_s_youth")
+        subject.update!(location: "Bern")
+        expect(subject.reload.j_s_kind).to eq "j_s_camp"
+      end
+
       context "past camp" do
         before do
           set_dates(subject, Time.zone.local(2026, 12, 20), Time.zone.local(2026, 12, 31, 18))
@@ -254,6 +266,18 @@ describe Event::Camp do
           subject.dates.to_a.first.finish_at = Time.zone.local(2027, 1, 3)
           expect(subject).not_to be_j_s_kind_frozen
         end
+
+        it "keeps former value on save" do
+          subject.update!(location: "Bern")
+          expect(subject.reload.j_s_kind).to eq "j_s_youth"
+        end
+
+        it "migrates former value on save if dates are moved after introduction of J+S-Lager" do
+          subject.dates.to_a.first.finish_at = Time.zone.local(2027, 1, 3)
+          subject.save!
+          expect(subject.reload.dates.first.finish_at).to eq Time.zone.local(2027, 1, 3)
+          expect(subject.j_s_kind).to eq "j_s_camp"
+        end
       end
 
       it "is not frozen for camps ending after introduction of J+S-Lager" do
@@ -283,7 +307,7 @@ describe Event::Camp do
       end
     end
 
-    [nil, "", "j_s_camp"].each do |kind|
+    [nil, ""].each do |kind|
       it "keeps #{kind.inspect} after introduction of J+S-Lager" do
         subject.update_column(:j_s_kind, kind)
         travel_to(Event::Campy::J_S_CAMP_SINCE) do

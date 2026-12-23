@@ -170,6 +170,12 @@ describe Event::Course do
         is_expected.to be_valid
       end
 
+      it "migrates former value on save" do
+        subject.update_column(:j_s_kind, "j_s_child")
+        subject.update!(location: "Bern")
+        expect(subject.reload.j_s_kind).to eq "j_s_camp"
+      end
+
       it "validates j_s_kind only once on extended course" do
         subject.j_s_kind = "asdf"
         expect(subject).not_to be_valid

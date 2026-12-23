@@ -30,9 +30,11 @@ module EventsPbsHelper # rubocop:disable Metrics/ModuleLength
   end
 
   def j_s_kind_options
-    kinds = Event::Campy.selectable_j_s_kinds
-    kinds = Event::Campy.j_s_camp_active? ? kinds + [""] : [""] + kinds
-    kinds.map { |kind| [kind, t("events.fields_pbs.j_s_kind_#{kind.presence || "none"}")] }
+    none = ["", t("events.fields_pbs.j_s_kind_none")]
+    kinds = Event::Campy.selectable_j_s_kinds.map do |kind|
+      [kind, t("events.fields_pbs.j_s_kind_#{kind}")]
+    end
+    Event::Campy.j_s_camp_active? ? [*kinds, none] : [none, *kinds]
   end
 
   def format_event_js_security_attrs(entry)
