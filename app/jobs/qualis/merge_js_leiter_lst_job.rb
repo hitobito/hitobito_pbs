@@ -7,19 +7,9 @@
 
 module Qualis
   class MergeJsLeiterLstJob < BaseJob
-    self.parameters = [:target_kind_id, :source_kind_ids, :locale]
-
-    def initialize(target_kind_id, source_kind_ids)
-      super()
-      @target_kind_id = target_kind_id
-      @source_kind_ids = source_kind_ids
-    end
-
     def perform
-      set_locale
       out = StringIO.new
-      MergeJsLeiterLst.new(target_kind_id: @target_kind_id, source_kind_ids: @source_kind_ids,
-        out: out).run
+      MergeJsLeiterLst.new(out: out).run
       logger.info("#{self.class.name}:\n#{out.string}")
     end
   end

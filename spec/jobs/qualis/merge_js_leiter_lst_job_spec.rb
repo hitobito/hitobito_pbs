@@ -8,14 +8,14 @@
 require "spec_helper"
 
 describe Qualis::MergeJsLeiterLstJob do
-  let(:kinder) { Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T Kinder", validity: 2) }
-  let(:jugendliche) do
+  let!(:kinder) { Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T Kinder", validity: 2) }
+  let!(:jugendliche) do
     Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T Jugendliche", validity: 2)
   end
-  let(:target) { Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T", validity: 2) }
+  let!(:target) { Fabricate(:qualification_kind, label: "J+S-Leiter*in LS/T", validity: 2) }
   let(:person) { people(:bulei) }
 
-  subject(:job) { described_class.new(target.id, [kinder.id, jugendliche.id]) }
+  subject(:job) { described_class.new }
 
   it "merges the qualifications and logs the result" do
     Fabricate(:qualification, person: person, qualification_kind: kinder,
@@ -24,15 +24,19 @@ describe Qualis::MergeJsLeiterLstJob do
 
     expect { job.perform }
       .to change { person.qualifications.where(qualification_kind: target).count }.by(1)
-    expect(job.logger).to have_received(:info).with(/Created 1 J\+S Leiter\*in LS\/T qualifications/)
+    expect(job.logger).to have_received(:info).with(/Created 1 J\+S-Leiter\*in LS\/T qualifications/)
   end
 
-  it "keeps its parameters when enqueued" do
+  it "fails if a qualification kind is missing" do
+    jugendliche.update!(deleted_at: Time.zone.now)
+
+    expect { job.perform }.to raise_error(ActiveRecord::RecordNotFound)
+  end
+
+  it "is enqueued to run on the first day after the cutoff" do
     job.enqueue!(run_at: Qualis::MergeJsLeiterLst::STARTS_AT.in_time_zone)
 
-    delayed_job = Delayed::Job.last
-    expect(delayed_job.run_at).to eq(Time.zone.local(2027, 1, 1))
-    expect(delayed_job.payload_object.parameters)
-      .to include(target_kind_id: target.id, source_kind_ids: [kinder.id, jugendliche.id])
+    expect(Delayed::Job.where("handler LIKE ?", "%MergeJsLeiterLstJob%").last.run_at)
+      .to eq(Time.zone.local(2027, 1, 1))
   end
 end

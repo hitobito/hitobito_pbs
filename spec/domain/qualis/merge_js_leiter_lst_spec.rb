@@ -8,21 +8,53 @@
 require "spec_helper"
 
 describe Qualis::MergeJsLeiterLst do
-  let(:kinder) { Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T Kinder", validity: 2) }
-  let(:jugendliche) do
+  let!(:kinder) { Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T Kinder", validity: 2) }
+  let!(:jugendliche) do
     Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T Jugendliche", validity: 2)
   end
-  let(:target) { Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T", validity: 2) }
+  let!(:target) { Fabricate(:qualification_kind, label: "J+S-Leiter*in LS/T", validity: 2) }
   let(:person) { people(:bulei) }
   let(:cutoff) { Date.new(2026, 12, 31) }
 
-  subject(:task) do
-    described_class.new(target_kind_id: target.id,
-      source_kind_ids: [kinder.id, jugendliche.id],
-      dry_run: dry_run)
-  end
+  subject(:task) { described_class.new(dry_run: dry_run) }
 
   let(:dry_run) { false }
+
+  describe ".find_kind" do
+    it "finds the kinds by their german label" do
+      expect(described_class.find_kind(described_class::TARGET_KIND)).to eq(target)
+      expect(described_class::SOURCE_KINDS.map { |pattern| described_class.find_kind(pattern) })
+        .to eq([kinder, jugendliche])
+    end
+
+    it "ignores case, punctuation, spaces and gender suffix" do
+      target.update!(label: "j+s leiterin ls-t")
+      kinder.update!(label: "J+S-Leiter LS/T Kindersport")
+
+      expect(described_class.find_kind(described_class::TARGET_KIND)).to eq(target)
+      expect(described_class.find_kind(described_class::SOURCE_KINDS.first)).to eq(kinder)
+    end
+
+    it "ignores deleted kinds" do
+      Fabricate(:qualification_kind, label: "J+S Leiter*in LS/T", deleted_at: 1.day.ago)
+
+      expect(described_class.find_kind(described_class::TARGET_KIND)).to eq(target)
+    end
+
+    it "fails if no kind matches" do
+      target.update!(label: "J+S Leiter*in")
+
+      expect { described_class.find_kind(described_class::TARGET_KIND) }
+        .to raise_error(ActiveRecord::RecordNotFound, /found \[\]/)
+    end
+
+    it "fails if several kinds match" do
+      Fabricate(:qualification_kind, label: "J+S Leiter LS/T")
+
+      expect { described_class.find_kind(described_class::TARGET_KIND) }
+        .to raise_error(ActiveRecord::RecordNotFound, /J\+S Leiter LS\/T/)
+    end
+  end
 
   it "converts a still valid qualification, preserving expiry, origin and qualified_at" do
     old = create_quali(kinder, start_at: Date.new(2024, 3, 15), finish_at: Date.new(2028, 12, 31),

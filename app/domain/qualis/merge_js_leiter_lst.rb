@@ -16,13 +16,31 @@ module Qualis
     CUTOFF = Date.new(2026, 12, 31)
     STARTS_AT = CUTOFF + 1.day
 
-    def initialize(target_kind_id:, source_kind_ids:, dry_run: false, out: $stdout)
-      @target_kind = QualificationKind.find(target_kind_id)
-      @source_kinds = QualificationKind.where(id: source_kind_ids).to_a
-      if @source_kinds.size != source_kind_ids.size
-        raise ActiveRecord::RecordNotFound, "unknown source qualification kinds"
-      end
+    TARGET_KIND = /\Ajsleiterlst\z/
+    SOURCE_KINDS = [/\Ajsleiterlstkinder/, /\Ajsleiterlstjugend/].freeze
 
+    # The ids differ between environments, so the kinds are identified by their label,
+    # ignoring case, punctuation, spaces and gender suffix.
+    def self.normalize_label(label)
+      label.downcase.gsub(/[^a-z]/, "").sub("leiterin", "leiter")
+    end
+
+    def self.find_kind(pattern)
+      kinds = QualificationKind.without_deleted.includes(:translations).select do |kind|
+        kind.translations.any? do |translation|
+          translation.locale.to_s == "de" && normalize_label(translation.label).match?(pattern)
+        end
+      end
+      return kinds.first if kinds.one?
+
+      raise ActiveRecord::RecordNotFound,
+        "Expected one qualification kind matching #{pattern.inspect}, " \
+        "found #{kinds.map { |kind| "#{kind.id} #{kind.label}" }.inspect}"
+    end
+
+    def initialize(dry_run: false, out: $stdout)
+      @target_kind = self.class.find_kind(TARGET_KIND)
+      @source_kinds = SOURCE_KINDS.map { |pattern| self.class.find_kind(pattern) }
       @dry_run = dry_run
       @out = out
     end
@@ -30,6 +48,7 @@ module Qualis
     def run
       Qualification.transaction do
         say("Dry run, all changes will be rolled back") if @dry_run
+        say("Merging #{kind_names(@source_kinds)} into #{kind_names([@target_kind])}")
         reactivatable = reactivatable_sources
         created = convert(reactivatable)
         ended = end_on_cutoff(reactivatable)
@@ -43,6 +62,10 @@ module Qualis
 
     def source_labels
       @source_kinds.map(&:label).join(" / ")
+    end
+
+    def kind_names(kinds)
+      kinds.map { |kind| "#{kind.label} (#{kind.id})" }.join(" / ")
     end
 
     def reactivatable_sources
