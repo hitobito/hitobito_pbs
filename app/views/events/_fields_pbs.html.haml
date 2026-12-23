@@ -46,10 +46,11 @@
 
       = f.hidden_field :parent_id
       - if entry.super_camp
-        = f.labeled_readonly_value(:super_camp,
-                                   label: t('.supercamp'),
-                                   value: format_camp_name_with_groups(entry.super_camp, link: true),
-                                   help_inline: supercamp_remove_link(entry))
+        .supercamp-field
+          = f.labeled_readonly_value(:super_camp,
+                                     label: t('.supercamp'),
+                                     value: format_camp_name_with_groups(entry.super_camp, link: true),
+                                     help_inline: supercamp_remove_link(entry))
       - else
         = f.labeled(:attach_to_supercamp, '&nbsp;'.html_safe) do
           = action_button(t('.attach_to_supercamp'),

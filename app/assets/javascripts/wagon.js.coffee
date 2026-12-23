@@ -7,12 +7,7 @@
 updateLocalScoutContactFieldsVisibility = ->
   canton_field = $('select#event_canton')
   if canton_field.length
-    local_scout_fields = $('#event_local_scout_contact_present, #event_local_scout_contact')
-    if local_scout_fields.length
-      if canton_field.val() == 'zz'
-        local_scout_fields.closest('.control-group').show()
-      else
-        local_scout_fields.closest('.control-group').hide()
+    $('.local-scout-contact-fields').toggle(canton_field.val() == 'zz')
 $(document).on('change', 'select#event_canton', updateLocalScoutContactFieldsVisibility)
 
 # Show help text depending on canton selection
@@ -31,7 +26,7 @@ $(document).on 'turbo:load', ->
 removeSupercamp = (event) ->
   event.preventDefault()
   $('#event_parent_id').val(null)
-  $(this).closest('.row').hide()
+  $(this).closest('.supercamp-field').hide()
 
 $(document).on('turbo:load', ->
   $('[data-remove-supercamp]').click(removeSupercamp)

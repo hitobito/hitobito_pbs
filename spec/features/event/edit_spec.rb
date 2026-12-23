@@ -13,12 +13,10 @@ describe "Edit event", js: true do
   let(:camp) { events(:schekka_camp) }
   let(:supercamp) { events(:schekka_supercamp) }
 
-  before do
-    camp.update_columns(parent_id: supercamp.id)
-    sign_in(person)
-  end
+  before { sign_in(person) }
 
   it "removes the supercamp from the camp" do
+    camp.move_to_child_of(supercamp)
     visit edit_group_event_path(group, camp)
     expect(page).to have_text("Übergeordnetes Lager")
 
@@ -28,5 +26,20 @@ describe "Edit event", js: true do
     click_button "Speichern", match: :first
     expect(page).to have_text("Lager Sommerlager wurde erfolgreich aktualisiert.")
     expect(camp.reload.parent_id).to be_nil
+  end
+
+  it "shows local scout contact fields for camps abroad" do
+    camp.update_columns(canton: Event::Camp::ABROAD_CANTON)
+    visit edit_group_event_path(group, camp)
+
+    expect(page).to have_field("event_local_scout_contact_present")
+  end
+
+  it "hides local scout contact fields for camps in switzerland" do
+    camp.update_columns(canton: "be")
+    visit edit_group_event_path(group, camp)
+
+    expect(page).to have_field("event_canton", visible: :all)
+    expect(page).to have_no_field("event_local_scout_contact_present")
   end
 end
