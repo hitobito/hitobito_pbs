@@ -1414,7 +1414,7 @@ fr:
             base:
               contact_attr_passed_on_to_supercamp_hidden: "%{attribute} doit soit être affiché ou ne pas être transmis au camp principal"
             j_s_kind:
-              frozen: kann bei vergangenen Lagern nicht mehr geändert werden
+              frozen: ne peut plus être modifié pour les camps passés
         event/camp:
           attributes:
             base:
