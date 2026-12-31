@@ -29,6 +29,12 @@ describe Export::Tabular::People::PeopleAddress do
       its(["Anrede"]) { is_expected.to eq "Sehr geehrter Herr Dr. Leiter" }
       its(["Kantonalverband"]) { is_expected.to eq "CH" }
     end
+
+    it "renders salutation in person language" do
+      person.update!(language: "fr")
+
+      expect(csv[0]["Anrede"]).to eq "Cher Monsieur Dr. Leiter"
+    end
   end
 
   context "export_full" do
